@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --accent: #3498db;
+      --bg: #f8f9fa;
+    }
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background-color: var(--bg); 
+      margin: 0; 
+      padding: 30px 20px; 
+    }
+    .container { 
+      max-width: 1000px; 
+      margin: auto; 
+      background: white; 
+      padding: 30px; 
+      border-radius: 8px; 
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+    }
+    
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    h2 { 
+      color: var(--primary); 
+      margin: 0; 
+    }
+
+    .print-btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+    .print-btn:hover {
+      background-color: #1a252f;
+    }
+    
+    .search-box { 
+      width: 100%; 
+      padding: 14px 16px; 
+      font-size: 16px; 
+      border: 2px solid #ddd; 
+      border-radius: 6px; 
+      margin-bottom: 20px; 
+      box-sizing: border-box; 
+      outline: none; 
+      transition: border-color 0.3s; 
+    }
+    .search-box:focus { 
+      border-color: var(--accent); 
+    }
+
+    .table-wrapper { overflow-x: auto; }
+    
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin-top: 5px; 
+      table-layout: fixed; 
+    }
+
+    th { text-align: left; background: #f2f2f2; padding: 12px; color: var(--primary); border-bottom: 2px solid #dee2e6; }
+    td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: middle; word-wrap: break-word; }
+    
+    tr:hover { background-color: #fcfcfc; }
+    
+    .name-cell { font-weight: bold; color: var(--primary); font-size: 1.02em; }
+    .area-cell { color: #666; font-size: 0.9em; font-style: italic; }
+    
+    .ext-pill { 
+      display: inline-block;
+      background: #e1f0fa; 
+      color: #007bff; 
+      padding: 4px 10px; 
+      border-radius: 4px; 
+      font-weight: bold; 
+      font-family: monospace; 
+      text-decoration: none;
+    }
+    .ext-pill:hover { background: #d0e7f7; }
+
+    .phone-cell a { font-weight: 500; color: #27ae60; text-decoration: none; }
+    .phone-cell a:hover { text-decoration: underline; }
+
+    .status-msg { text-align: center; padding: 40px; color: #777; font-size: 1.05em; }
+    .error-msg { color: #d9534f; }
+
+    /* --- PRINT STYLESHEET (HARDWARE MARGIN FIXED) --- */
+    @page {
+      size: auto;
+      margin: 10mm; 
+    }
+
+    @media print {
+      html {
+        height: auto !important;
+        overflow: visible !important;
+        background: white !important;
+      }
+
+      body { 
+        /* Generous top & left padding shields text from hardware printer cut-offs */
+        padding: 30px 20px 20px 35px !important; 
+        margin: 0 !important; 
+        background: white !important;
+        font-size: 11pt; 
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .container { 
+        height: auto !important; 
+        overflow: visible !important; 
+        box-shadow: none !important; 
+        padding: 0 !important; 
+        margin: 0 !important;
+        max-width: 100% !important; 
+        width: 100% !important; 
+      }
+
+      .search-box, .print-btn { 
+        display: none !important; 
+      }
+
+      .table-wrapper { 
+        overflow: visible !important; 
+      }
+
+      .header-row {
+        border-bottom: 2px solid #000;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        display: block !important;
+      }
+      
+      h2 { 
+        font-size: 18pt !important; 
+        color: #000 !important;
+        margin: 0 0 5px 0 !important;
+        padding: 0 !important;
+      }
+
+      table { 
+        width: 100% !important; 
+        border-collapse: collapse !important; 
+        table-layout: fixed !important;
+        margin-top: 0; 
+      }
+
+      th { 
+        background-color: #f2f2f2 !important; 
+        color: #000 !important; 
+        -webkit-print-color-adjust: exact; 
+        print-color-adjust: exact; 
+        padding: 8px 10px !important; 
+        border-bottom: 2px solid #000; 
+        font-size: 11pt;
+      }
+
+      td { 
+        padding: 8px 10px !important; 
+        border-bottom: 1px solid #ccc; 
+        font-size: 10.5pt; 
+      }
+
+      /* Extra safety padding specifically for the first column */
+      th:first-child, td:first-child {
+        padding-left: 12px !important;
+      }
+
+      .ext-pill { 
+        background: none !important; 
+        color: #000 !important; 
+        padding: 0 !important; 
+        font-weight: bold; 
+      }
+
+      .phone-cell a { 
+        color: #000 !important; 
+        text-decoration: none; 
+      }
+      
+      tr { 
+        page-break-inside: avoid !important; 
+        break-inside: avoid !important; 
+      }
+
+      thead { 
+        display: table-header-group !important; 
+      } 
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-row">
+    <h2>Lift Ryde Phone Directory</h2>
+    <button class="print-btn" onclick="window.print()">🖨️ Print Directory</button>
+  </div>
+
+  <input type="text" id="search" class="search-box" placeholder="Search by name, area, ext, or phone... (Press '/' to focus)" oninput="search()">
+
+  <div class="table-wrapper">
+    <table>
+      <colgroup>
+        <col style="width: 28%;">
+        <col style="width: 38%;">
+        <col style="width: 12%;">
+        <col style="width: 22%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Area / Description</th>
+          <th>Ext</th>
+          <th>Direct Line</th>
+        </tr>
+      </thead>
+      <tbody id="results">
+        <tr><td colspan="4" class="status-msg">Loading directory entries...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  let directoryData = [];
+  const CACHE_KEY = 'ryde_dir_cache';
+  const CACHE_TIME_KEY = 'ryde_dir_timestamp';
+  const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
+
+  function init() {
+    const cachedData = localStorage.getItem(CACHE_KEY);
+    const cachedTime = localStorage.getItem(CACHE_TIME_KEY);
+    const isCacheValid = cachedTime && (Date.now() - cachedTime < CACHE_TTL);
+
+    if (cachedData) {
+      try {
+        directoryData = JSON.parse(cachedData);
+        displayResults(directoryData);
+      } catch (e) {
+        console.warn('Failed to parse cached directory data');
+      }
+    }
+
+    fetchFreshData(!cachedData);
+  }
+
+  function fetchFreshData(showLoadingMessage) {
+    if (showLoadingMessage) {
+      document.getElementById('results').innerHTML = 
+        '<tr><td colspan="4" class="status-msg">Loading directory entries...</td></tr>';
+    }
+
+    google.script.run
+      .withSuccessHandler(data => {
+        directoryData = data;
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          localStorage.setItem(CACHE_TIME_KEY, Date.now());
+        } catch (e) {
+          console.warn('Unable to write to localStorage');
+        }
+        search();
+      })
+      .withFailureHandler(err => {
+        if (!directoryData.length) {
+          document.getElementById('results').innerHTML = 
+            `<tr><td colspan="4" class="status-msg error-msg">Error loading contacts: ${escapeHtml(err.message)}</td></tr>`;
+        }
+      })
+      .getSheetData();
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function displayResults(arr) {
+    const tbody = document.getElementById('results');
+    
+    if (arr.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="status-msg">No contacts found matching your search.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = arr.map(item => {
+      const name = escapeHtml(item.Name) || '-';
+      const desc = escapeHtml(item.Description) || '-';
+      const ext = escapeHtml(item.Ext);
+      const phone = escapeHtml(item["Direct Line"]);
+
+      const extHtml = ext ? `<a href="tel:${ext}" class="ext-pill">${ext}</a>` : '-';
+      const phoneHtml = phone ? `<a href="tel:${phone}">${phone}</a>` : '-';
+
+      return `
+        <tr>
+          <td class="name-cell">${name}</td>
+          <td class="area-cell">${desc}</td>
+          <td>${extHtml}</td>
+          <td class="phone-cell">${phoneHtml}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function search() {
+    const term = document.getElementById('search').value.toLowerCase().trim();
+    
+    if (!term) {
+      displayResults(directoryData);
+      return;
+    }
+
+    const filtered = directoryData.filter(item => {
+      const name = (item.Name || '').toLowerCase();
+      const desc = (item.Description || '').toLowerCase();
+      const ext = String(item.Ext || '').toLowerCase();
+      const phone = String(item["Direct Line"] || '').toLowerCase();
+
+      return name.includes(term) || 
+             desc.includes(term) || 
+             ext.includes(term)  || 
+             phone.includes(term);
+    });
+
+    displayResults(filtered);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      document.getElementById('search').focus();
+    }
+  });
+
+  init();
+</script>
+
+</body>
+</html>
